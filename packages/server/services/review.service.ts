@@ -1,6 +1,6 @@
-import { OpenAI } from 'openai/index.js';
 import { type Review } from '../generated/prisma';
 import { reviewRepository } from '../respositories/review.repository';
+import { llmClient } from '../llm/client';
 
 export const reviewService = {
    async getReviews(productId: number): Promise<Review[]> {
@@ -17,16 +17,12 @@ export const reviewService = {
          ${joinedReviews}
       `;
 
-      const response = await client.responses.create({
+      const response = await llmClient.generateText({
          model: 'gpt-5.1',
-         input: prompt,
-         max_output_tokens: 500,
+         prompt,
+         maxTokens: 500,
       });
 
-      return response.output_text;
+      return response.text;
    },
 };
-
-const client = new OpenAI({
-   apiKey: process.env.OPENAI_API_KEY,
-});
