@@ -4,21 +4,23 @@ import { llmClient } from '../llm/client';
 import template from '../prompts/summarize-reviews.txt';
 
 export const reviewService = {
-   async getReviews(productId: number): Promise<Review[]> {
-      return reviewRepository.getReviews(productId);
-   },
+    async getReviews(productId: number): Promise<Review[]> {
+        return reviewRepository.getReviews(productId);
+    },
 
-   async summarizeReviews(productId: number): Promise<string> {
-      const reviews = await reviewRepository.getReviews(productId, 10);
-      const joinedReviews = reviews.map((r) => r.content).join('\n\n');
-      const prompt = template.replace('{{reviews}}', joinedReviews);
+    async summarizeReviews(productId: number): Promise<string> {
+        const reviews = await reviewRepository.getReviews(productId, 10);
+        const joinedReviews = reviews.map((r) => r.content).join('\n\n');
+        const prompt = template.replace('{{reviews}}', joinedReviews);
 
-      const response = await llmClient.generateText({
-         model: 'gpt-5.1',
-         prompt,
-         maxTokens: 500,
-      });
+        const { text: summary } = await llmClient.generateText({
+            model: 'gpt-5.1',
+            prompt,
+            maxTokens: 500,
+        });
 
-      return response.text;
-   },
+        await reviewRepository.storeReviewSummery(productId, summary);
+
+        return summary;
+    },
 };
