@@ -35,3 +35,6 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # VS Code Workspace config
 *.code-workspace
+
+# Warp context config
+Warp.md
