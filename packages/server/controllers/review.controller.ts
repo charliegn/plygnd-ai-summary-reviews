@@ -1,31 +1,50 @@
 import type { Request, Response } from 'express';
 import { reviewService } from '../services/review.service';
+import { productRepository } from '../respositories/product.repository';
+import { reviewRepository } from '../respositories/review.repository';
 
 // Public interface
 export const reviewController = {
-   async getReviews(req: Request, res: Response) {
-      const productId = Number(req.params.id);
+    async getReviews(req: Request, res: Response) {
+        const productId = Number(req.params.id);
 
-      if (isNaN(productId)) {
-         res.status(400).json({ error: 'Invalid product ID' });
-         return;
-      }
+        if (isNaN(productId)) {
+            res.status(400).json({ error: 'Invalid product ID' });
+            return;
+        }
 
-      const reviews = await reviewService.getReviews(productId);
+        const reviews = await reviewService.getReviews(productId);
 
-      res.json(reviews);
-   },
+        res.json(reviews);
+    },
 
-   async summarizeReviews(req: Request, res: Response) {
-      const productId = Number(req.params.id);
+    async summarizeReviews(req: Request, res: Response) {
+        const productId = Number(req.params.id);
 
-      if (isNaN(productId)) {
-         res.status(400).json({ error: 'Invalid product ID' });
-         return;
-      }
+        // Validation – ensure productId is a valid number
+        if (isNaN(productId)) {
+            res.status(400).json({ error: 'Invalid product ID' });
+            return;
+        }
 
-      const summary = await reviewService.summarizeReviews(productId);
+        // Validation – ensure the product exists
+        const product = await productRepository.getProduct(productId);
+        if (!product) {
+            res.status(400).json({ error: 'Invaild product' });
+            return;
+        }
 
-      res.json({ summary });
-   },
+        // Validation – ensure there are reviews to summarize
+        const reviews = await reviewRepository.getReviews(productId, 1);
+        if (reviews.length === 0) {
+            res.status(400).json({
+                error: 'There are no reviews to summarize',
+            });
+            return;
+        }
+
+        const summary = await reviewService.summarizeReviews(productId);
+
+        res.json({ summary });
+    },
 };
