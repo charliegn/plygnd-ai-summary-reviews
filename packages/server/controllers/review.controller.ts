@@ -8,14 +8,26 @@ export const reviewController = {
     async getReviews(req: Request, res: Response) {
         const productId = Number(req.params.id);
 
+        // Validation – ensure productId is a valid number
         if (isNaN(productId)) {
             res.status(400).json({ error: 'Invalid product ID' });
             return;
         }
 
-        const reviews = await reviewService.getReviews(productId);
+        // Validation – ensure the product exists
+        const product = await productRepository.getProduct(productId);
+        if (!product) {
+            res.status(404).json({ error: 'Product not found' });
+            return;
+        }
 
-        res.json(reviews);
+        const reviews = await reviewRepository.getReviews(productId);
+        const summary = await reviewRepository.getReviewSummary(productId);
+
+        res.json({
+            summary,
+            reviews,
+        });
     },
 
     async summarizeReviews(req: Request, res: Response) {
