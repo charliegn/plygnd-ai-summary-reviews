@@ -4,31 +4,34 @@ import z from 'zod';
 
 // Implementation detail
 const chatSchma = z.object({
-   prompt: z
-      .string()
-      .trim()
-      .min(1, 'Prompt is required')
-      .max(1000, 'Prompt is too long (max 1000 characters)'),
-   conversationId: z.uuid(),
+    prompt: z
+        .string()
+        .trim()
+        .min(1, 'Prompt is required')
+        .max(1000, 'Prompt is too long (max 1000 characters)'),
+    conversationId: z.uuid(),
 });
 
 // Public interface
 export const chatController = {
-   async sendMessage(req: Request, res: Response) {
-      const parseResult = chatSchma.safeParse(req.body);
-      if (!parseResult.success) {
-         const zError = z.treeifyError(parseResult.error);
-         res.status(400).json(zError);
-         return;
-      }
+    async sendMessage(req: Request, res: Response) {
+        const parseResult = chatSchma.safeParse(req.body);
+        if (!parseResult.success) {
+            const zError = z.treeifyError(parseResult.error);
+            res.status(400).json(zError);
+            return;
+        }
 
-      try {
-         const { prompt, conversationId } = req.body;
-         const response = await chatService.sendMessage(prompt, conversationId);
+        try {
+            const { prompt, conversationId } = req.body;
+            const response = await chatService.sendMessage(
+                prompt,
+                conversationId
+            );
 
-         res.json({ message: response.message });
-      } catch (error) {
-         res.status(500).json({ error: 'Failed to generate a response' });
-      }
-   },
+            res.json({ message: response.message });
+        } catch (error) {
+            res.status(500).json({ error: 'Failed to generate a response' });
+        }
+    },
 };

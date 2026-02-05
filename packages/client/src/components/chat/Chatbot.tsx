@@ -14,52 +14,52 @@ const notificationAudio = new Audio(notificationSound);
 notificationAudio.volume = 0.2;
 
 type ChatResponse = {
-   message: string;
+    message: string;
 };
 
 const Chatbot = () => {
-   const [messages, setMessages] = useState<Message[]>([]);
-   const [isBotTyping, setIsBotTyping] = useState(false);
-   const [error, setError] = useState('');
-   const conversationId = useRef(crypto.randomUUID());
+    const [messages, setMessages] = useState<Message[]>([]);
+    const [isBotTyping, setIsBotTyping] = useState(false);
+    const [error, setError] = useState('');
+    const conversationId = useRef(crypto.randomUUID());
 
-   const onSubmit = async ({ prompt }: ChatFormData) => {
-      try {
-         setMessages((prevMsgs) => [
-            ...prevMsgs,
-            { content: prompt, role: 'user' },
-         ]);
-         setIsBotTyping(true);
-         setError('');
-         popAudio.play();
+    const onSubmit = async ({ prompt }: ChatFormData) => {
+        try {
+            setMessages((prevMsgs) => [
+                ...prevMsgs,
+                { content: prompt, role: 'user' },
+            ]);
+            setIsBotTyping(true);
+            setError('');
+            popAudio.play();
 
-         const { data } = await axios.post<ChatResponse>('/api/chat', {
-            prompt,
-            conversationId: conversationId.current,
-         });
-         setMessages((prevMsgs) => [
-            ...prevMsgs,
-            { content: data.message, role: 'bot' },
-         ]);
-         notificationAudio.play();
-      } catch (error) {
-         console.error(error);
-         setError('Something went wrong, try again!');
-      } finally {
-         setIsBotTyping(false);
-      }
-   };
+            const { data } = await axios.post<ChatResponse>('/api/chat', {
+                prompt,
+                conversationId: conversationId.current,
+            });
+            setMessages((prevMsgs) => [
+                ...prevMsgs,
+                { content: data.message, role: 'bot' },
+            ]);
+            notificationAudio.play();
+        } catch (error) {
+            console.error(error);
+            setError('Something went wrong, try again!');
+        } finally {
+            setIsBotTyping(false);
+        }
+    };
 
-   return (
-      <div className="flex flex-col h-full">
-         <div className="flex flex-col flex-1 gap-3 mb-10 overflow-y-scroll">
-            <ChatMessages messages={messages} />
-            {isBotTyping && <TypingIndicator />}
-            {error && <p className="text-red-500">{error}</p>}
-         </div>
-         <ChatInput onSubmit={onSubmit} />
-      </div>
-   );
+    return (
+        <div className="flex flex-col h-full">
+            <div className="flex flex-col flex-1 gap-3 mb-10 overflow-y-scroll">
+                <ChatMessages messages={messages} />
+                {isBotTyping && <TypingIndicator />}
+                {error && <p className="text-red-500">{error}</p>}
+            </div>
+            <ChatInput onSubmit={onSubmit} />
+        </div>
+    );
 };
 
 export default Chatbot;
